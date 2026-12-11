@@ -24,6 +24,7 @@ and answers questions across the whole corpus with **retrieval-augmented, cited 
 | **Knowledge graph** | Entities (claimant / controller / processor / incident / legal basis / jurisdiction) and relationships, deduplicated across cases so shared controllers link many claimants |
 | **Portfolio dashboard** | Exposure, score distribution, claims by controller / breach type, incident timeline, flag counts |
 | **RAG Q&A** | pgvector similarity search → Claude answer with verifiable **citations** (`cited_text` + source) |
+| **Human-in-the-loop review** | The AI *recommends*; a lawyer *decides*. Reviewers accept / reject / escalate each case with a note; decisions are audited and flagged when they **override** the AI recommendation |
 | **GDPR surface** | Local embeddings (PII never leaves the box), append-only audit log, Art. 17 right-to-erasure cascade, optional PII pseudonymisation before any LLM call |
 
 **Runs with or without an API key.** With `ANTHROPIC_API_KEY`, extraction/triage/RAG use
@@ -105,6 +106,7 @@ cd ../frontend && npm run build             # typecheck + build
 | `POST` | `/api/upload` | Ingest claim PDFs/text |
 | `POST` | `/api/seed` | Load the 15 synthetic sample claims |
 | `GET`  | `/api/cases` · `/api/cases/{id}` | List / detail |
+| `POST` | `/api/cases/{id}/review` | Record a reviewer's decision (accept/reject/escalate + note; audited, override-flagged) |
 | `DELETE` | `/api/cases/{id}` | GDPR Art. 17 erasure (cascades + audited) |
 | `GET`  | `/api/dashboard` | Portfolio aggregates |
 | `GET`  | `/api/graph[?case_id=]` | Knowledge graph (whole portfolio or one case) |

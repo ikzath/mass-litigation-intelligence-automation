@@ -22,6 +22,7 @@ async def dashboard(session: AsyncSession = Depends(get_session)):
     by_controller = Counter(c.data_controller or "Unknown" for c in cases)
     by_breach = Counter(c.breach_type or "unknown" for c in cases)
     by_rec = Counter(c.recommendation or "review" for c in cases)
+    by_review = Counter(c.review_status or "pending" for c in cases)
 
     flags = Counter(f for c in cases for f in (c.flags or []))
 
@@ -47,4 +48,6 @@ async def dashboard(session: AsyncSession = Depends(get_session)):
         score_histogram=histogram,
         timeline=[{"month": k, "count": timeline[k]} for k in sorted(timeline)],
         flag_counts=[{"name": k, "count": v} for k, v in flags.most_common()],
+        by_review_status=[{"name": k, "count": v} for k, v in by_review.most_common()],
+        pending_review=by_review.get("pending", 0),
     )

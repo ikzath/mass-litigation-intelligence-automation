@@ -10,6 +10,7 @@ export interface CaseSummary {
   recommendation: string | null;
   flags: string[];
   llm_source: string;
+  review_status: string;
 }
 
 export interface CaseDetail extends CaseSummary {
@@ -21,6 +22,9 @@ export interface CaseDetail extends CaseSummary {
   legal_basis: string | null;
   representation: string | null;
   summary: string | null;
+  reviewer_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
   document_count: number;
 }
 
@@ -39,6 +43,8 @@ export interface DashboardStats {
   score_histogram: { bucket: string; count: number }[];
   timeline: { month: string; count: number }[];
   flag_counts: Named[];
+  by_review_status: Named[];
+  pending_review: number;
 }
 
 export interface GraphNode {

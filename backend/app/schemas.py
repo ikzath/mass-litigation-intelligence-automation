@@ -78,6 +78,17 @@ class KGExtraction(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+ReviewStatus = Literal["pending", "accepted", "rejected", "escalated"]
+
+
+class ReviewRequest(BaseModel):
+    """A human reviewer's decision on a case."""
+
+    status: ReviewStatus
+    note: str | None = None
+    reviewer: str = "Legal reviewer"
+
+
 class CaseSummary(BaseModel):
     id: str
     created_at: datetime
@@ -90,6 +101,7 @@ class CaseSummary(BaseModel):
     recommendation: str | None
     flags: list[str]
     llm_source: str
+    review_status: str = "pending"
 
     model_config = {"from_attributes": True}
 
@@ -103,6 +115,9 @@ class CaseDetail(CaseSummary):
     legal_basis: str | None
     representation: str | None
     summary: str | None
+    reviewer_note: str | None = None
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
     document_count: int = 0
 
 
@@ -116,6 +131,8 @@ class DashboardStats(BaseModel):
     score_histogram: list[dict]
     timeline: list[dict]
     flag_counts: list[dict]
+    by_review_status: list[dict]
+    pending_review: int
 
 
 class GraphNode(BaseModel):

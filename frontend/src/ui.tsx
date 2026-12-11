@@ -20,6 +20,18 @@ export function RecBadge({ rec }: { rec: string | null }) {
   return <span className={`badge ${rec}`}>{rec}</span>;
 }
 
+const REVIEW_LABEL: Record<string, string> = {
+  pending: "awaiting review",
+  accepted: "accepted",
+  rejected: "rejected",
+  escalated: "escalated",
+};
+
+export function ReviewBadge({ status }: { status: string }) {
+  const s = status || "pending";
+  return <span className={`badge rev-${s}`}>{REVIEW_LABEL[s] || s}</span>;
+}
+
 export function Flags({ flags }: { flags: string[] }) {
   if (!flags?.length) return <span className="muted">—</span>;
   return (

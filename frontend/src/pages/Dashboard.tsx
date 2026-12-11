@@ -16,7 +16,7 @@ import {
 } from "recharts";
 import { api } from "../api/client";
 import type { CaseSummary, DashboardStats, Meta } from "../types";
-import { Flags, RecBadge, ScoreBadge, fmtEur, useApi } from "../ui";
+import { Flags, RecBadge, ReviewBadge, ScoreBadge, fmtEur, useApi } from "../ui";
 
 const PIE = ["#2b5ce6", "#0f766e", "#d97706", "#9333ea", "#dc2626", "#0891b2", "#65a30d", "#db2777"];
 
@@ -95,6 +95,10 @@ export default function Dashboard() {
               <div className="v">
                 {d.by_recommendation.find((r) => r.name === "pursue")?.count ?? 0}
               </div>
+            </div>
+            <div className="card">
+              <div className="k">Awaiting review</div>
+              <div className="v">{d.pending_review}</div>
             </div>
           </div>
 
@@ -183,6 +187,7 @@ export default function Dashboard() {
                 <th>Claimed</th>
                 <th>Score</th>
                 <th>Recommendation</th>
+                <th>Review</th>
                 <th>Flags</th>
               </tr>
             </thead>
@@ -199,6 +204,9 @@ export default function Dashboard() {
                   </td>
                   <td>
                     <RecBadge rec={c.recommendation} />
+                  </td>
+                  <td>
+                    <ReviewBadge status={c.review_status} />
                   </td>
                   <td>
                     <Flags flags={c.flags} />

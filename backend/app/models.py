@@ -47,11 +47,17 @@ class Case(Base):
     representation: Mapped[str | None] = mapped_column(String)
     summary: Mapped[str | None] = mapped_column(Text)
 
-    # Triage output
+    # Triage output (the AI's assessment)
     merit_score: Mapped[int | None] = mapped_column(Integer)
     recommendation: Mapped[str | None] = mapped_column(String)
     flags: Mapped[list] = mapped_column(JSON, default=list)
     llm_source: Mapped[str] = mapped_column(String, default="heuristic")
+
+    # Human-in-the-loop review (a lawyer's judgment, which may override the AI)
+    review_status: Mapped[str] = mapped_column(String, default="pending")
+    reviewer_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[str | None] = mapped_column(String)
 
     documents: Mapped[list["Document"]] = relationship(
         back_populates="case", cascade="all, delete-orphan"

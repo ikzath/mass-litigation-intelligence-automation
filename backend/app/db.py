@@ -22,6 +22,16 @@ async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
+        # Lightweight, idempotent migration for columns added after the initial
+        # schema (keeps existing data instead of requiring a drop/recreate).
+        for stmt in (
+            "ALTER TABLE cases ADD COLUMN IF NOT EXISTS review_status VARCHAR",
+            "ALTER TABLE cases ADD COLUMN IF NOT EXISTS reviewer_note TEXT",
+            "ALTER TABLE cases ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ",
+            "ALTER TABLE cases ADD COLUMN IF NOT EXISTS reviewed_by VARCHAR",
+            "UPDATE cases SET review_status = 'pending' WHERE review_status IS NULL",
+        ):
+            await conn.execute(text(stmt))
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:

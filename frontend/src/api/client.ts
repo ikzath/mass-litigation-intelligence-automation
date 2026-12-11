@@ -23,6 +23,11 @@ export const api = {
   cases: () => j<CaseSummary[]>("/api/cases"),
   case: (id: string) => j<CaseDetail>(`/api/cases/${id}`),
   deleteCase: (id: string) => j<{ deleted: boolean }>(`/api/cases/${id}`, { method: "DELETE" }),
+  review: (id: string, status: string, note: string, reviewer: string) =>
+    j<CaseDetail>(`/api/cases/${id}/review`, {
+      method: "POST",
+      body: JSON.stringify({ status, note: note || null, reviewer }),
+    }),
   dashboard: () => j<DashboardStats>("/api/dashboard"),
   graph: (caseId?: string) =>
     j<GraphData>(`/api/graph${caseId ? `?case_id=${caseId}` : ""}`),

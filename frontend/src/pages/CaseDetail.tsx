@@ -1,14 +1,104 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { CaseDetail, GraphData } from "../types";
-import { Chips, Flags, RecBadge, ScoreBadge, fmtEur, useApi } from "../ui";
+import { Chips, Flags, RecBadge, ReviewBadge, ScoreBadge, fmtEur, useApi } from "../ui";
 import GraphView from "../components/GraphView";
+
+const DECISIONS: { status: string; label: string; cls: string }[] = [
+  { status: "accepted", label: "Accept", cls: "" },
+  { status: "rejected", label: "Reject", cls: "danger" },
+  { status: "escalated", label: "Escalate", cls: "secondary" },
+  { status: "pending", label: "Reset to pending", cls: "secondary" },
+];
+
+function isOverride(status: string, rec: string | null): boolean {
+  if (!rec) return false;
+  return (status === "accepted" && rec === "reject") || (status === "rejected" && rec === "pursue");
+}
+
+function ReviewPanel({ c, onReviewed }: { c: CaseDetail; onReviewed: () => void }) {
+  const [note, setNote] = useState("");
+  const [reviewer, setReviewer] = useState("Legal reviewer");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNote(c.reviewer_note || "");
+    setReviewer(c.reviewed_by || "Legal reviewer");
+  }, [c.id, c.reviewer_note, c.reviewed_by]);
+
+  async function decide(status: string) {
+    setBusy(status);
+    try {
+      await api.review(c.id, status, note, reviewer);
+      onReviewed();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="panel">
+      <div className="row">
+        <h3 style={{ margin: 0 }}>Reviewer decision</h3>
+        <div className="spacer" />
+        <span className="muted">AI recommends</span>
+        <RecBadge rec={c.recommendation} />
+        <span className="muted">· current</span>
+        <ReviewBadge status={c.review_status} />
+      </div>
+
+      {c.reviewed_by && c.review_status !== "pending" && (
+        <p className="muted" style={{ marginTop: 8 }}>
+          Decided by {c.reviewed_by}
+          {c.reviewed_at ? ` on ${new Date(c.reviewed_at).toLocaleString()}` : ""}.
+          {isOverride(c.review_status, c.recommendation) && (
+            <span className="override-note">
+              {" "}
+              ⚠︎ This decision overrides the AI recommendation.
+            </span>
+          )}
+        </p>
+      )}
+
+      <div style={{ marginTop: 12 }}>
+        <label className="muted">Reviewer</label>
+        <input
+          type="text"
+          value={reviewer}
+          onChange={(e) => setReviewer(e.target.value)}
+          style={{ maxWidth: 260, marginTop: 4 }}
+        />
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <label className="muted">Note / rationale</label>
+        <textarea
+          placeholder="Why accept, reject or escalate this claim?"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          style={{ marginTop: 4 }}
+        />
+      </div>
+      <div className="row" style={{ marginTop: 12 }}>
+        {DECISIONS.map((d) => (
+          <button
+            key={d.status}
+            className={d.cls}
+            onClick={() => decide(d.status)}
+            disabled={busy !== null || c.review_status === d.status}
+          >
+            {busy === d.status ? "Saving…" : d.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function CaseDetailPage() {
   const { id = "" } = useParams();
   const nav = useNavigate();
-  const { data: c, loading } = useApi<CaseDetail>(() => api.case(id), [id]);
+  const { data: c, loading, reload } = useApi<CaseDetail>(() => api.case(id), [id]);
   const { data: graph } = useApi<GraphData>(() => api.graph(id), [id]);
   const [deleting, setDeleting] = useState(false);
 
@@ -41,9 +131,7 @@ export default function CaseDetailPage() {
       <h1 className="page-title" style={{ marginTop: 16 }}>
         {c.claimant_name || "Unknown claimant"}
       </h1>
-      <p className="page-sub">
-        {c.summary || "—"}
-      </p>
+      <p className="page-sub">{c.summary || "—"}</p>
 
       <div className="cards">
         <div className="card">
@@ -53,9 +141,15 @@ export default function CaseDetailPage() {
           </div>
         </div>
         <div className="card">
-          <div className="k">Recommendation</div>
+          <div className="k">AI recommendation</div>
           <div className="v">
             <RecBadge rec={c.recommendation} />
+          </div>
+        </div>
+        <div className="card">
+          <div className="k">Review status</div>
+          <div className="v">
+            <ReviewBadge status={c.review_status} />
           </div>
         </div>
         <div className="card">
@@ -63,6 +157,8 @@ export default function CaseDetailPage() {
           <div className="v">{fmtEur(c.claimed_damages_eur)}</div>
         </div>
       </div>
+
+      <ReviewPanel c={c} onReviewed={reload} />
 
       <div className="panel">
         <h3>Extracted facts</h3>
