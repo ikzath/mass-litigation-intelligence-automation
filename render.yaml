@@ -1,0 +1,19 @@
+# Render blueprint for the backend API (EU region).
+# The database is Neon (serverless Postgres + pgvector) — set DATABASE_URL to its
+# pooled connection string, keeping the +asyncpg driver prefix.
+services:
+  - type: web
+    name: mli-backend
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # e.g. postgresql+asyncpg://user:pass@ep-xxx.eu-central-1.aws.neon.tech/db
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false # https://your-app.vercel.app

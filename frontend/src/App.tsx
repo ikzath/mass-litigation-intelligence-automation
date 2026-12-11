@@ -1,0 +1,52 @@
+import { NavLink, Route, Routes } from "react-router-dom";
+import Ask from "./pages/Ask";
+import CaseDetailPage from "./pages/CaseDetail";
+import Dashboard from "./pages/Dashboard";
+import GraphPage from "./pages/Graph";
+import Upload from "./pages/Upload";
+
+function Nav() {
+  return (
+    <aside className="sidebar">
+      <div className="brand">
+        Mass Litigation
+        <span>Legal Intelligence — GDPR Art. 82</span>
+      </div>
+      <div className="tag">fieldfisher X · prototype</div>
+      <NavLink to="/" end className="navlink">
+        📊 Dashboard
+      </NavLink>
+      <NavLink to="/upload" className="navlink">
+        ⬆️ Ingest claims
+      </NavLink>
+      <NavLink to="/graph" className="navlink">
+        🕸️ Knowledge graph
+      </NavLink>
+      <NavLink to="/ask" className="navlink">
+        💬 Ask the corpus
+      </NavLink>
+      <div className="foot">
+        RAG · pgvector · local embeddings
+        <br />
+        Claude Sonnet 4.6 / Haiku 4.5
+      </div>
+    </aside>
+  );
+}
+
+export default function App() {
+  return (
+    <div className="layout">
+      <Nav />
+      <main className="content">
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/upload" element={<Upload />} />
+          <Route path="/graph" element={<GraphPage />} />
+          <Route path="/ask" element={<Ask />} />
+          <Route path="/cases/:id" element={<CaseDetailPage />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}

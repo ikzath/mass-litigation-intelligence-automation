@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# Data / models
+backend/sample_data/*.pdf
+.fastembed_cache/
+*.sqlite3
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
