@@ -111,6 +111,6 @@ textarea { min-height: 70px; resize: vertical; }
 .citation .src { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
 .loading { color: var(--muted); padding: 40px 0; text-align: center; }
 .answer { white-space: pre-wrap; line-height: 1.55; }
-.cy { height: 72vh; min-height: 560px; border: 1px solid var(--border); border-radius: 12px; background: #fcfcfd; }
+.cy { height: 560px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
 .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 12px; }
 .legend .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
