@@ -169,3 +169,5 @@ class AskResponse(BaseModel):
     answer: str
     citations: list[Citation]
     llm_source: str
+    strategy: str = "vector"
+    matched_entities: list[str] = Field(default_factory=list)

@@ -23,7 +23,7 @@ and answers questions across the whole corpus with **retrieval-augmented, cited 
 | **Triage & scoring** | Merit score 0–100 + recommendation + risk flags (lapsed limitation period, missing contact, sensitive data, possible duplicate) |
 | **Knowledge graph** | Entities (claimant / controller / processor / incident / legal basis / jurisdiction) and relationships, deduplicated across cases so shared controllers link many claimants |
 | **Portfolio dashboard** | Exposure, score distribution, claims by controller / breach type, incident timeline, flag counts |
-| **RAG Q&A** | pgvector similarity search → Claude answer with verifiable **citations** (`cited_text` + source) |
+| **GraphRAG Q&A** | **Entity-aware hybrid retrieval**: link entities in the question → walk the knowledge graph 2 hops to gather related cases → fuse with pgvector similarity (graph-anchored chunks boosted) → Claude answer with verifiable **citations** (`cited_text` + source). Falls back to vector-only when no entity is matched |
 | **Human-in-the-loop review** | The AI *recommends*; a lawyer *decides*. Reviewers accept / reject / escalate each case with a note; decisions are audited and flagged when they **override** the AI recommendation |
 | **GDPR surface** | Local embeddings (PII never leaves the box), append-only audit log, Art. 17 right-to-erasure cascade, optional PII pseudonymisation before any LLM call |
 

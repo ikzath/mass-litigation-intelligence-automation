@@ -76,6 +76,8 @@ export interface AskResponse {
   answer: string;
   citations: Citation[];
   llm_source: string;
+  strategy: string;
+  matched_entities: string[];
 }
 
 export interface Meta {

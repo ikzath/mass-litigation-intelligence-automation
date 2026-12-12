@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.embeddings import embed_query
 from app.llm import client
+from app.llm.graphrag import hybrid_retrieve
 from app.models import Case, Chunk, Document
 
 
@@ -66,11 +67,18 @@ def _extractive_answer(question: str, docs: list[dict]) -> tuple[str, list[dict]
     return "\n".join(lines), citations
 
 
-async def answer(session: AsyncSession, question: str, k: int = 8) -> tuple[str, list[dict], str]:
-    docs = await retrieve(session, question, k)
+async def answer(
+    session: AsyncSession, question: str, k: int = 8
+) -> tuple[str, list[dict], str, list[str], str]:
+    """Returns (answer, citations, llm_source, matched_entities, strategy)."""
+    docs, matched, graph_case_count = await hybrid_retrieve(session, question, k)
+    strategy = "graph+vector" if matched else "vector"
     result = client.answer_with_citations(question, docs)
     if result is not None:
         text, citations = result
-        return text, citations, "claude"
-    text, citations = _extractive_answer(question, docs)
-    return text, citations, "heuristic"
+        source = "claude"
+    else:
+        text, citations = _extractive_answer(question, docs)
+        source = "heuristic"
+    _ = graph_case_count  # reserved for future telemetry
+    return text, citations, source, matched, strategy
