@@ -1,12 +1,34 @@
 from collections.abc import AsyncGenerator
 
 from sqlalchemy import text
+from sqlalchemy.engine.url import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
 from app.config import settings
 
-engine = create_async_engine(settings.database_url, pool_pre_ping=True, future=True)
+
+def _engine_url_and_args() -> tuple[object, dict]:
+    """Normalise the DATABASE_URL for asyncpg.
+
+    Managed Postgres (Neon, Supabase, Render) hands out libpq-style URLs with
+    ``?sslmode=require`` (and sometimes ``channel_binding``). asyncpg doesn't
+    accept those as connect kwargs, so translate them into ``ssl`` connect args.
+    """
+    url = make_url(settings.database_url)
+    connect_args: dict = {}
+    query = dict(url.query)
+    sslmode = query.pop("sslmode", None)
+    query.pop("channel_binding", None)
+    if sslmode and sslmode != "disable":
+        connect_args["ssl"] = True
+    return url.set(query=query), connect_args
+
+
+_url, _connect_args = _engine_url_and_args()
+engine = create_async_engine(
+    _url, pool_pre_ping=True, future=True, connect_args=_connect_args
+)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 
