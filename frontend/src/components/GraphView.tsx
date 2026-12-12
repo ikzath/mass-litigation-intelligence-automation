@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import CytoscapeComponent from "react-cytoscapejs";
 import type { GraphData } from "../types";
 
@@ -10,16 +10,42 @@ const COLORS: Record<string, string> = {
   legal_basis: "#0f766e",
   jurisdiction: "#0891b2",
 };
+const TYPES = Object.keys(COLORS);
 
 export default function GraphView({ data }: { data: GraphData }) {
-  const elements = [
-    ...data.nodes.map((n) => ({
-      data: { id: n.id, label: n.label, color: COLORS[n.type] || "#64748b", type: n.type },
-    })),
-    ...data.edges.map((e) => ({
-      data: { source: e.source, target: e.target, label: e.rel_type.replace(/_/g, " ") },
-    })),
-  ];
+  const [enabled, setEnabled] = useState<Record<string, boolean>>(
+    Object.fromEntries(TYPES.map((t) => [t, true])),
+  );
+
+  // Degree over the full graph → node importance (size), stable across filtering.
+  const degree = useMemo(() => {
+    const d: Record<string, number> = {};
+    for (const e of data.edges) {
+      d[e.source] = (d[e.source] || 0) + 1;
+      d[e.target] = (d[e.target] || 0) + 1;
+    }
+    return d;
+  }, [data]);
+
+  const elements = useMemo(() => {
+    const visibleNodes = data.nodes.filter((n) => enabled[n.type]);
+    const visibleIds = new Set(visibleNodes.map((n) => n.id));
+    const nodeEls = visibleNodes.map((n) => ({
+      data: {
+        id: n.id,
+        label: n.label,
+        color: COLORS[n.type] || "#64748b",
+        type: n.type,
+        size: Math.min(58, 18 + 4 * (degree[n.id] || 0)),
+      },
+    }));
+    const edgeEls = data.edges
+      .filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
+      .map((e) => ({
+        data: { source: e.source, target: e.target, label: e.rel_type.replace(/_/g, " ") },
+      }));
+    return [...nodeEls, ...edgeEls];
+  }, [data, enabled, degree]);
 
   const stylesheet = [
     {
@@ -33,13 +59,12 @@ export default function GraphView({ data }: { data: GraphData }) {
         "text-max-width": "110px",
         "text-valign": "bottom",
         "text-margin-y": 4,
-        // white pill behind the label so it stays legible near other nodes
         "text-background-color": "#ffffff",
         "text-background-opacity": 0.82,
         "text-background-padding": 2,
         "text-background-shape": "roundrectangle",
-        width: 22,
-        height: 22,
+        width: "data(size)",
+        height: "data(size)",
         "border-width": 2,
         "border-color": "#ffffff",
       },
@@ -50,7 +75,7 @@ export default function GraphView({ data }: { data: GraphData }) {
         label: "data(label)",
         "font-size": 8,
         color: "#64748b",
-        "text-opacity": 0, // hidden until the node is hovered
+        "text-opacity": 0,
         "text-background-color": "#ffffff",
         "text-background-opacity": 0.85,
         "text-background-padding": 2,
@@ -63,10 +88,7 @@ export default function GraphView({ data }: { data: GraphData }) {
       },
     },
     { selector: ".dim", style: { opacity: 0.12 } },
-    {
-      selector: "node.focus",
-      style: { width: 30, height: 30, "font-size": 12, "z-index": 10 },
-    },
+    { selector: "node.focus", style: { "font-size": 12, "z-index": 10, "border-color": "#1f2933" } },
     { selector: "edge.focus", style: { "text-opacity": 1, "line-color": "#94a3b8", width: 2 } },
   ];
 
@@ -85,22 +107,40 @@ export default function GraphView({ data }: { data: GraphData }) {
     coolingFactor: 0.95,
   };
 
-  // Hover a node → highlight its neighbourhood (and reveal those edge labels),
-  // dim the rest. Keeps a dense graph readable.
   const onCy = useCallback((cy: any) => {
     cy.on("mouseover", "node", (e: any) => {
       const hood = e.target.closedNeighborhood();
       cy.elements().addClass("dim");
       hood.removeClass("dim").addClass("focus");
     });
-    cy.on("mouseout", "node", () => {
-      cy.elements().removeClass("dim focus");
-    });
+    cy.on("mouseout", "node", () => cy.elements().removeClass("dim focus"));
   }, []);
+
+  // Remount (and re-run layout) when the visible type set changes.
+  const key = TYPES.filter((t) => enabled[t]).join(",");
 
   return (
     <>
+      <div className="legend" style={{ marginTop: 0, marginBottom: 12 }}>
+        <span className="muted">Filter — click to toggle · hover a node to focus:</span>
+        {TYPES.map((t) => (
+          <button
+            key={t}
+            onClick={() => setEnabled((s) => ({ ...s, [t]: !s[t] }))}
+            className="secondary"
+            style={{
+              padding: "3px 10px",
+              background: enabled[t] ? COLORS[t] : "#e5e9f0",
+              color: enabled[t] ? "#fff" : "#94a3b8",
+              opacity: enabled[t] ? 1 : 0.7,
+            }}
+          >
+            {t.replace(/_/g, " ")}
+          </button>
+        ))}
+      </div>
       <CytoscapeComponent
+        key={key}
         elements={elements}
         className="cy"
         style={{ width: "100%" }}
@@ -111,13 +151,7 @@ export default function GraphView({ data }: { data: GraphData }) {
         maxZoom={2.5}
       />
       <div className="legend">
-        <span className="muted">Hover a node to focus its connections.</span>
-        {Object.entries(COLORS).map(([t, c]) => (
-          <span key={t}>
-            <span className="dot" style={{ background: c }} />
-            {t.replace(/_/g, " ")}
-          </span>
-        ))}
+        <span className="muted">Node size = number of connections (shared hubs are larger).</span>
       </div>
     </>
   );
