@@ -61,7 +61,9 @@ export default function Dashboard() {
               <b>{meta.data.embed_backend}</b> (local). Set the key for Claude extraction &
               cited RAG answers.
             </>
-          )}
+          )}{" "}
+          Retrieval: <b>GraphRAG</b> (knowledge-graph walk fused with vector search) — see the
+          Ask page.
         </div>
       )}
 
