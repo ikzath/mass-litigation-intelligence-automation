@@ -26,8 +26,10 @@ app = FastAPI(title="Mass Litigation Legal Intelligence", version="0.1.0", lifes
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
-    # Dev convenience: accept any localhost port (Vite may fall back off 5173).
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
+    # Accept any *.vercel.app deployment (prod + previews) and any localhost
+    # port. Primary path is the Vercel /api proxy (same-origin, no CORS); this
+    # is a safety net if the frontend is pointed directly at the backend.
+    allow_origin_regex=r"https://([a-z0-9-]+\.)*vercel\.app|http://(localhost|127\.0\.0\.1):\d+",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
