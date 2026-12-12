@@ -27,3 +27,4 @@ backend/sample_data/*.pdf
 .DS_Store
 .idea/
 .vscode/
+.neon
