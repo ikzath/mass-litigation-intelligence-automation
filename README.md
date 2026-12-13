@@ -7,8 +7,7 @@ documents, uses **Claude** to extract structured facts, triages and scores each 
 builds a **knowledge graph** of the parties involved, surfaces **portfolio analytics**,
 and answers questions across the whole corpus with **retrieval-augmented, cited answers**.
 
-> Built as a focused prototype for the **Fieldfisher X — AI Software Engineer** role.
-> It exercises the stack in the job description: RAG + vector DBs, document analysis,
+> Built as a focused prototype exercising RAG + vector DBs, document analysis,
 > knowledge graphs, workflow automation, Python / TypeScript / React, containerisation
 > + CI/CD, and GDPR-by-design.
 
@@ -117,7 +116,7 @@ cd ../frontend && npm run build             # typecheck + build
 
 ## Deployment
 
-Designed for a quick split deploy (the JD's Azure Container Apps story maps 1:1 — the
+Designed for a quick split deploy (it maps 1:1 to Azure Container Apps — the
 backend is already containerised with a `Dockerfile`):
 
 - **Frontend → Vercel.** Set `VITE_API_URL` to the backend URL. `vercel.json` included.
